@@ -1,0 +1,24 @@
+spring:
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: localhost
+      port: 6379
+
+agriconnect:
+  jwt:
+    secret: dGVzdC1zZWNyZXQta2V5LWZvci1hZ3JpY29ubmVjdC1haS10ZXN0cy0xMjM0NTY3ODkw
+    access-token-expiry-minutes: 15
+    refresh-token-expiry-days: 7
+    issuer: agriconnect-ai-test
+  otp:
+    provider: logging
+    expiry-seconds: 300
+    max-attempts: 5
+    rate-limit-per-phone-per-hour: 20
+
+logging:
+  level:
+    root: WARN
+    com.agriconnect: INFO

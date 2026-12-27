@@ -1,0 +1,449 @@
+openapi: 3.0.3
+info:
+  title: AgriConnect AI API
+  version: 1.0.0
+  description: >
+    Crop-centric agriculture technology platform API for Andhra Pradesh.
+    Primary language: Telugu (te), additional language: English (en).
+    Pass `Accept-Language: te` or `en`.
+servers:
+  - url: http://localhost:8080/api/v1
+    description: Local development server
+security:
+  - bearerAuth: []
+
+tags:
+  - name: Authentication
+  - name: Users
+  - name: Locations
+  - name: Farmers
+  - name: Master Data
+  - name: Farms
+  - name: Fields
+  - name: Crop Cultivations
+  - name: Farmer Dashboard
+
+paths:
+  /auth/send-otp:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Send OTP to Indian mobile number
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phoneNumber]
+              properties:
+                phoneNumber: { type: string, example: "9876543210" }
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiEnvelope" }
+
+  /auth/verify-otp:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Verify OTP and obtain JWT access + refresh tokens
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phoneNumber, otp]
+              properties:
+                phoneNumber: { type: string }
+                otp: { type: string, pattern: "^\\d{6}$" }
+                deviceInfo: { type: string }
+      responses:
+        "200": { description: Authenticated }
+
+  /auth/refresh:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Rotate refresh token and issue new access token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [refreshToken]
+              properties:
+                refreshToken: { type: string }
+      responses:
+        "200": { description: Token refreshed }
+
+  /auth/logout:
+    post:
+      tags: [Authentication]
+      security: []
+      summary: Revoke refresh token session
+      responses:
+        "200": { description: Logged out }
+
+  /users/me:
+    get:
+      tags: [Users]
+      summary: Get current authenticated user
+      responses:
+        "200": { description: User details }
+    put:
+      tags: [Users]
+      summary: Update current authenticated user
+      responses:
+        "200": { description: User updated }
+
+  /locations/districts:
+    get:
+      tags: [Locations]
+      security: []
+      summary: List Andhra Pradesh districts (sample seed)
+      responses:
+        "200": { description: District list }
+
+  /locations/mandals:
+    get:
+      tags: [Locations]
+      security: []
+      summary: List mandals by districtId
+      parameters:
+        - name: districtId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Mandal list }
+
+  /locations/villages:
+    get:
+      tags: [Locations]
+      security: []
+      summary: List villages by mandalId
+      parameters:
+        - name: mandalId
+          in: query
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Village list }
+
+  /farmers:
+    post:
+      tags: [Farmers]
+      summary: Register farmer profile
+      responses:
+        "201": { description: Farmer registered }
+
+  /farmers/me:
+    get:
+      tags: [Farmers]
+      summary: Get current farmer profile
+      responses:
+        "200": { description: Farmer profile }
+    put:
+      tags: [Farmers]
+      summary: Update current farmer profile
+      responses:
+        "200": { description: Farmer profile updated }
+
+  /master/soil-types:
+    get:
+      tags: [Master Data]
+      security: []
+      summary: List soil types
+      responses:
+        "200": { description: Soil types }
+
+  /master/irrigation-types:
+    get:
+      tags: [Master Data]
+      security: []
+      summary: List irrigation types
+      responses:
+        "200": { description: Irrigation types }
+
+  /master/seasons:
+    get:
+      tags: [Master Data]
+      security: []
+      summary: List cultivation seasons
+      responses:
+        "200": { description: Seasons }
+
+  /master/crops:
+    get:
+      tags: [Master Data]
+      security: []
+      summary: List active crops
+      responses:
+        "200": { description: Crops }
+
+  /master/crops/{cropId}/varieties:
+    get:
+      tags: [Master Data]
+      security: []
+      summary: List crop varieties
+      parameters:
+        - name: cropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Crop varieties }
+
+  /master/crops/{cropId}/stages:
+    get:
+      tags: [Master Data]
+      security: []
+      summary: List crop growth stages
+      parameters:
+        - name: cropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Crop stages }
+
+  /farms:
+    post:
+      tags: [Farms]
+      summary: Create farm
+      responses:
+        "201": { description: Farm created }
+    get:
+      tags: [Farms]
+      summary: List farmer's farms
+      responses:
+        "200": { description: Farm list }
+
+  /farms/{farmId}:
+    get:
+      tags: [Farms]
+      summary: Get farm details
+      parameters:
+        - name: farmId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Farm details }
+    put:
+      tags: [Farms]
+      summary: Update farm
+      parameters:
+        - name: farmId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Farm updated }
+
+  /farms/{farmId}/fields:
+    post:
+      tags: [Fields]
+      summary: Create field in a farm
+      parameters:
+        - name: farmId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Field created }
+    get:
+      tags: [Fields]
+      summary: List fields in a farm
+      parameters:
+        - name: farmId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Field list }
+
+  /fields/{fieldId}:
+    get:
+      tags: [Fields]
+      summary: Get field details
+      parameters:
+        - name: fieldId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Field details }
+    put:
+      tags: [Fields]
+      summary: Update field
+      parameters:
+        - name: fieldId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Field updated }
+
+  /fields/{fieldId}/cultivations:
+    post:
+      tags: [Crop Cultivations]
+      summary: Create crop cultivation record (validates remaining usable field area)
+      parameters:
+        - name: fieldId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Cultivation created }
+    get:
+      tags: [Crop Cultivations]
+      summary: List crop cultivations on a field
+      parameters:
+        - name: fieldId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Cultivation list }
+
+  /cultivations/{fieldCropId}:
+    get:
+      tags: [Crop Cultivations]
+      summary: Get cultivation by fieldCropId
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Cultivation details }
+    put:
+      tags: [Crop Cultivations]
+      summary: Update cultivation
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Cultivation updated }
+
+  /cultivations/{fieldCropId}/status:
+    patch:
+      tags: [Crop Cultivations]
+      summary: Update cultivation lifecycle status
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Status updated }
+
+  /cultivations/{fieldCropId}/stage-history:
+    post:
+      tags: [Crop Cultivations]
+      summary: Record crop growth stage observation
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Stage history recorded }
+
+  /cultivations/{fieldCropId}/history:
+    get:
+      tags: [Crop Cultivations]
+      summary: Get unified crop history (stages, activities, fertilizer applications, treatments)
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200": { description: Unified history }
+
+  /cultivations/{fieldCropId}/activities:
+    post:
+      tags: [Crop Cultivations]
+      summary: Log crop activity
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Activity logged }
+
+  /cultivations/{fieldCropId}/fertilizer-applications:
+    post:
+      tags: [Crop Cultivations]
+      summary: Record actual fertilizer application (independent from orders)
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Application recorded }
+
+  /cultivations/{fieldCropId}/treatments:
+    post:
+      tags: [Crop Cultivations]
+      summary: Record crop treatment
+      parameters:
+        - name: fieldCropId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "201": { description: Treatment recorded }
+
+  /dashboard/farmer:
+    get:
+      tags: [Farmer Dashboard]
+      summary: Get crop-centric farmer dashboard summary
+      responses:
+        "200": { description: Dashboard summary }
+
+  /dashboard/farmer/crops:
+    get:
+      tags: [Farmer Dashboard]
+      summary: List all farmer crop cultivations
+      responses:
+        "200": { description: Crop cultivations list }
+
+  /dashboard/farmer/reminders:
+    get:
+      tags: [Farmer Dashboard]
+      summary: List upcoming reminders
+      responses:
+        "200": { description: Reminders list }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ApiEnvelope:
+      type: object
+      properties:
+        success: { type: boolean }
+        message: { type: string }
+        data: { type: object, nullable: true }
+        error:
+          type: object
+          nullable: true
+          properties:
+            code: { type: string }
+            details: { type: object, additionalProperties: { type: string } }
+        timestamp: { type: string, format: date-time }
